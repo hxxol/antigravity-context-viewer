@@ -4083,6 +4083,19 @@
             `  padding-right: ${titlebarWcoPad}px !important;`,
             '}'
           ].join('\n') : '',
+          !isStandaloneWeb ? [
+            '[class*="@container/titlebar"]:not([hidden]) {',
+            '  min-height: 46px !important;',
+            '  height: auto !important;',
+            '  padding-top: 4px !important;',
+            '  padding-bottom: 4px !important;',
+            '}',
+            'div[role="navigation"][aria-label] > div.shrink-0:first-child,',
+            '[data-aux-pane-focus-scope="true"] > div[data-active-tab-id],',
+            'div.absolute.right-0:has([data-testid="toggle-aux-sidebar"]) {',
+            '  min-height: 46px !important;',
+            '}'
+          ].join('\n') : '',
           enableTitlebarDrag ? [
             '[class*="@container/titlebar"]:not([style*="cursor: grab"]),',
             '[data-testid="titlebar-service-announcement-slot"],',

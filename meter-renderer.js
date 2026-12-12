@@ -2279,8 +2279,8 @@
       user-select: none;
       display: inline-flex;
       align-items: center;
-      gap: 2px;
-      height: 28px;
+      gap: 4px;
+      height: 36px;
       flex-shrink: 0;
       vertical-align: middle;
       margin-right: 4px;
@@ -3070,23 +3070,23 @@
       outline-offset: 1px
     }
 
-    /* Basic Unit: 原生工具栏级别精密小单元（热区 28px 不变，内部 ::before 收敛选中高亮底块） */
+    /* Basic Unit: 原生工具栏级别精密小单元（热区 36px，内部 ::before 收敛选中高亮底块） */
     .ag-unit {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 28px;
-      padding: 0 7px;
+      height: 36px;
+      padding: 0 9px;
       border-radius: 8px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--ag-toolbar-fg);
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 500;
       letter-spacing: -0.01em;
-      gap: 4px;
+      gap: 5px;
       -webkit-app-region: no-drag;
       pointer-events: auto;
       position: relative;
@@ -3164,10 +3164,10 @@
     /* 单元 1: 上下文小圆环按钮（按内容自适应，圆环+百分比共存；圆形窄态进一步内收底块） */
     #badge.ag-unit-ring {
       width: auto !important;
-      min-width: 28px;
-      height: 28px;
-      padding: 0 6px 0 4px;
-      gap: 3px;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 8px 0 6px;
+      gap: 4.5px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -3175,8 +3175,8 @@
     }
 
     :host([data-layout="ring-only"]) #badge.ag-unit-ring {
-      width: 28px !important;
-      min-width: 28px !important;
+      width: 36px !important;
+      min-width: 36px !important;
       padding: 0 !important;
       gap: 0 !important;
     }
@@ -3190,8 +3190,8 @@
     }
 
     .ring-svg {
-      width: 18px;
-      height: 18px;
+      width: 21px;
+      height: 21px;
       display: block;
       flex-shrink: 0;
       overflow: visible;
@@ -3301,10 +3301,10 @@
     /* 单元 1B: 模型额度圆环入口 */
     #badge-quota.ag-unit-quota {
       width: auto;
-      min-width: 28px;
-      height: 28px;
-      padding: 0 5px 0 4px;
-      gap: 3px;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 8px 0 6px;
+      gap: 5px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -3312,8 +3312,8 @@
     }
 
     .quota-ring-svg {
-      width: 18px;
-      height: 18px;
+      width: 21px;
+      height: 21px;
       display: block;
       flex-shrink: 0;
       overflow: visible;
@@ -3428,7 +3428,7 @@
     }
 
     .quota-badge-val {
-      font-size: 11.5px;
+      font-size: 14px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--ag-text-primary);
@@ -3463,7 +3463,7 @@
     }
 
     .quota-badge-tag {
-      font-size: 8.5px;
+      font-size: 10px;
       font-weight: 700;
       padding: 0;
       margin-left: 1px;
@@ -3484,7 +3484,7 @@
       flex-direction: column;
       justify-content: center;
       align-items: flex-start;
-      gap: 1px;
+      gap: 2px;
       line-height: 1;
       font-variant-numeric: tabular-nums;
     }
@@ -3494,9 +3494,9 @@
     }
 
     .quota-dual-line {
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 600;
-      line-height: 1.05;
+      line-height: 1.12;
       white-space: nowrap;
       color: var(--ag-text-primary);
     }
@@ -3547,12 +3547,12 @@
     /* 单元 2: 输出速度 */
     #badge-speed {
       color: var(--ag-custom-speed, var(--ag-speed-default));
-      min-width: 54px;
+      min-width: 64px;
       justify-content: flex-start;
     }
 
     #badge-speed[data-speed-phase="waiting"] {
-      min-width: 28px;
+      min-width: 36px;
       justify-content: center;
       padding: 0 5px;
     }
@@ -3563,8 +3563,8 @@
     }
 
     .speed-wait-svg {
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -3577,8 +3577,8 @@
 
     .ag-hourglass-svg {
       display: block;
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
       transform-origin: center;
       animation: ag-hourglass-flip 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       will-change: transform;
@@ -3743,14 +3743,14 @@
     }
 
     .speed-icon {
-      width: 13px;
-      height: 13px;
+      width: 15px;
+      height: 15px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       opacity: 0.88;
-      font-size: 11.5px;
+      font-size: 13.5px;
       line-height: 1;
     }
 
@@ -3765,7 +3765,7 @@
     /* 单元 3: 累计 Token 用量 */
     #badge-tokens {
       color: var(--ag-custom-token-total, var(--ag-token-total-default));
-      min-width: 68px;
+      min-width: 78px;
       justify-content: flex-start;
     }
 
@@ -3776,8 +3776,8 @@
     }
 
     .token-fire-dot {
-      width: 13px;
-      height: 13px;
+      width: 15px;
+      height: 15px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -3786,8 +3786,13 @@
       opacity: 0.95;
     }
 
+    .token-fire-dot svg {
+      width: 15px;
+      height: 15px;
+    }
+
     .badge-pct-val {
-      font-size: 11.5px;
+      font-size: 14px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--ag-custom-context-text, var(--ag-context-text-default));
@@ -3799,7 +3804,7 @@
     }
 
     .badge-scope-tag {
-      font-size: 9px;
+      font-size: 10.5px;
       font-weight: 600;
       line-height: 1.15;
       padding: 1px 4px;
@@ -3883,9 +3888,9 @@
     /* 单元 4: 一键启动 CLI 按钮 */
     #badge-cli {
       color: var(--ag-toolbar-fg);
-      min-width: 44px;
-      padding: 0 6px;
-      gap: 3px;
+      min-width: 52px;
+      padding: 0 8px;
+      gap: 4px;
       justify-content: center;
       transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1), background-color 0.12s ease, opacity 0.12s ease;
       user-select: none;
@@ -3926,7 +3931,7 @@
 
     .cli-icon {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 10.5px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--ag-custom-token-accent, var(--ag-token-accent-default));
       line-height: 1;
@@ -3946,7 +3951,7 @@
     /* 瞬态操作提示浮层（不阻挡高频点击，1500ms 内平滑自动退场） */
     #cli-launch-toast {
       position: fixed;
-      top: 44px;
+      top: 50px;
       right: 16px;
       z-index: 2147483650;
       max-width: min(360px, calc(100vw - 32px));
@@ -3985,15 +3990,15 @@
 
     /* 单元 5: 窄屏溢出菜单入口 */
     #badge-overflow {
-      width: 28px;
-      height: 28px;
+      width: 36px;
+      height: 36px;
       padding: 0;
       display: none;
     }
 
     .overflow-icon {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       display: block;
     }
 
@@ -4005,9 +4010,9 @@
     :host([data-layout="compact"]) #badge-speed,
     :host([data-layout="compact"]) #badge-tokens,
     :host([data-layout="compact"]) #badge-cli {
-      padding: 0 5px;
-      font-size: 11.5px;
-      gap: 3px;
+      padding: 0 6px;
+      font-size: 13px;
+      gap: 3.5px;
     }
 
     :host([data-layout="minimal"]) #badge-speed,
@@ -39800,6 +39805,19 @@ try {
               ? '[class*="@container/titlebar"][data-ag-wco-rightmost="true"] {'
               : '[class*="@container/titlebar"] {',
             `  padding-right: ${titlebarWcoPad}px !important;`,
+            '}'
+          ].join('\n') : '',
+          !isStandaloneWeb ? [
+            '[class*="@container/titlebar"]:not([hidden]) {',
+            '  min-height: 46px !important;',
+            '  height: auto !important;',
+            '  padding-top: 4px !important;',
+            '  padding-bottom: 4px !important;',
+            '}',
+            'div[role="navigation"][aria-label] > div.shrink-0:first-child,',
+            '[data-aux-pane-focus-scope="true"] > div[data-active-tab-id],',
+            'div.absolute.right-0:has([data-testid="toggle-aux-sidebar"]) {',
+            '  min-height: 46px !important;',
             '}'
           ].join('\n') : '',
           enableTitlebarDrag ? [
@@ -233122,7 +233140,7 @@ if (typeof dismissNextPromptSuggestion === 'function') dismissNextPromptSuggesti
   earlyDisposeHooks.push(disposeProjectMemoryHook);
 
   globalThis.__AGContextMeter = {
-    buildId: 'f8119f7999556448',
+    buildId: '6d74c624e02cec3d',
     version: METER_RENDERER_VERSION,
     runWithFeedback,
     showFeedbackToast,
