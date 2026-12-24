@@ -5103,6 +5103,19 @@
             `  padding-right: ${titlebarWcoPad}px !important;`,
             '}'
           ].join('\n') : '',
+          !isStandaloneWeb ? [
+            '[class*="@container/titlebar"]:not([hidden]) {',
+            '  min-height: 46px !important;',
+            '  height: auto !important;',
+            '  padding-top: 4px !important;',
+            '  padding-bottom: 4px !important;',
+            '}',
+            'div[role="navigation"][aria-label] > div.shrink-0:first-child,',
+            '[data-aux-pane-focus-scope="true"] > div[data-active-tab-id],',
+            'div.absolute.right-0:has([data-testid="toggle-aux-sidebar"]) {',
+            '  min-height: 46px !important;',
+            '}'
+          ].join('\n') : '',
           enableTitlebarDrag ? [
             '[class*="@container/titlebar"]:not([style*="cursor: grab"]),',
             '[data-testid="titlebar-service-announcement-slot"],',
@@ -45563,6 +45576,9 @@ speedPkSelection = speedPkSelection.filter(v => v !== id);
           if (savedCapFont !== undefined && savedCapFont !== null) {
             setCapsuleMetricFontSize(savedCapFont, { persist: false });
           }
+          if (typeof globalThis.__AG_SYNC_CUSTOM_HOST_FONT_PREFS__ === 'function') {
+            globalThis.__AG_SYNC_CUSTOM_HOST_FONT_PREFS__(p);
+          }
           syncCompactPreferencesControls();
         }
         if (settingsRes.uiPreferences?.restartVerification && typeof settingsRes.uiPreferences.restartVerification === 'object') {
@@ -80679,6 +80695,375 @@ if (typeof dismissNextPromptSuggestion === 'function') dismissNextPromptSuggesti
         try { if (typeof bindNextPromptComposerListeners === 'function') bindNextPromptComposerListeners(); } catch { }
         try { initComposerAutoGuardIntegration(); } catch { }
       }
+    });
+
+    const CUSTOM_HOST_FONT_ID = 'anthropic-serif';
+    const CUSTOM_HOST_FONT_LABEL = 'Anthropic Serif';
+    const CUSTOM_HOST_FONT_STORAGE_KEY = 'ag_custom_host_font';
+    const CUSTOM_HOST_FONT_STYLE_ID = 'ag-custom-host-font-style';
+    const CUSTOM_HOST_FONT_STACK = '"Anthropic Serif", "Anthropic Serif Web Text", "Anthropic Serif Web", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+    const normalizeCustomHostFontId = (raw) => (String(raw || '').trim().toLowerCase() === CUSTOM_HOST_FONT_ID ? CUSTOM_HOST_FONT_ID : '');
+    let customHostFontUserMutated = false;
+    let customHostFontId = (() => {
+      try {
+        const boot = getBootSettingsSnapshot();
+        if (typeof boot?.uiPreferences?.customHostFont === 'string') {
+          return normalizeCustomHostFontId(boot.uiPreferences.customHostFont);
+        }
+        if (typeof boot?.customHostFont === 'string') {
+          return normalizeCustomHostFontId(boot.customHostFont);
+        }
+        const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(CUSTOM_HOST_FONT_STORAGE_KEY) : null;
+        return normalizeCustomHostFontId(saved);
+      } catch {
+        return '';
+      }
+    })();
+    let customHostFontObserver = null;
+    let customHostFontListenersBound = false;
+    let customHostFontSyncRaf = 0;
+
+    function buildCustomHostFontCssText() {
+      return [
+        '@font-face {',
+        '  font-family: "Anthropic Serif";',
+        '  src: local("Anthropic Serif Web Text Regular"), local("AnthropicSerifWebVariable-TextRegular"), local("Anthropic Serif Web Text"), local("Anthropic Serif Web");',
+        '  font-weight: 400;',
+        '  font-style: normal;',
+        '  font-display: swap;',
+        '}',
+        `html[data-ag-custom-font="${CUSTOM_HOST_FONT_ID}"],`,
+        `html[data-ag-custom-font="${CUSTOM_HOST_FONT_ID}"] body,`,
+        `html[data-ag-custom-font="${CUSTOM_HOST_FONT_ID}"] body[data-agy-font] {`,
+        `  --font-sans: ${CUSTOM_HOST_FONT_STACK} !important;`,
+        `  --vscode-font-family: ${CUSTOM_HOST_FONT_STACK} !important;`,
+        `  --font-family: ${CUSTOM_HOST_FONT_STACK} !important;`,
+        `  --sdk-font-family: ${CUSTOM_HOST_FONT_STACK} !important;`,
+        `  --sw-font: ${CUSTOM_HOST_FONT_STACK} !important;`,
+        '}',
+        `html[data-ag-custom-font="${CUSTOM_HOST_FONT_ID}"] body,`,
+        `html[data-ag-custom-font="${CUSTOM_HOST_FONT_ID}"] body[data-agy-font],`,
+        `html[data-ag-custom-font="${CUSTOM_HOST_FONT_ID}"] body[data-agy-font] :where(.font-sans) {`,
+        '  --font-weight-light: 300 !important;',
+        '  --font-weight-normal: 400 !important;',
+        '  --font-weight-medium: 500 !important;',
+        '  --font-weight-semibold: 600 !important;',
+        '  --font-weight-bold: 700 !important;',
+        '  --font-weight-black: 900 !important;',
+        '  --agy-gsf-bold-wght: 600 !important;',
+        '  --agy-gsf-fvs: normal !important;',
+        '  --agy-gsf-italic: italic !important;',
+        '  font-variation-settings: normal !important;',
+        '  font-variant-ligatures: normal !important;',
+        '  font-synthesis: weight style !important;',
+        '}',
+        `html[data-ag-custom-font="${CUSTOM_HOST_FONT_ID}"] body {`,
+        '  font-family: var(--font-sans) !important;',
+        '}',
+        `html[data-ag-custom-font="${CUSTOM_HOST_FONT_ID}"] body :is(h1, h2, h3, h4, h5, h6, b, strong, i, em, .italic):not(.codicon, .google-symbols) {`,
+        '  font-variation-settings: normal !important;',
+        '}',
+        `html[data-ag-custom-font="${CUSTOM_HOST_FONT_ID}"] #appearance-font .agy-select-trigger > span.truncate {`,
+        '  font-size: 0 !important;',
+        '  line-height: 0 !important;',
+        '}',
+        `html[data-ag-custom-font="${CUSTOM_HOST_FONT_ID}"] #appearance-font .agy-select-trigger > span.truncate::before {`,
+        `  content: "${CUSTOM_HOST_FONT_LABEL}";`,
+        '  font-size: var(--text-base, 0.875rem);',
+        '  line-height: var(--text-base--line-height, 1.4285714);',
+        '  text-transform: none;',
+        '}',
+        '[data-select-popup][data-ag-custom-font-active="true"] [role="option"]:not([data-ag-custom-font-option]) {',
+        '  color: var(--secondary-foreground) !important;',
+        '}',
+        '[data-select-popup][data-ag-custom-font-active="true"] [role="option"]:not([data-ag-custom-font-option]):is(:hover, :focus, [data-highlighted]) {',
+        '  color: var(--foreground) !important;',
+        '}',
+        '[data-select-popup][data-ag-custom-font-active="true"] [role="option"]:not([data-ag-custom-font-option]) > span[aria-hidden="true"]:last-child {',
+        '  visibility: hidden !important;',
+        '}',
+        '[data-select-popup] [role="option"][data-ag-custom-font-option] {',
+        '  color: var(--secondary-foreground);',
+        '  background: transparent;',
+        '}',
+        '[data-select-popup] [role="option"][data-ag-custom-font-option][data-selected] {',
+        '  color: var(--foreground);',
+        '}',
+        '[data-select-popup] [role="option"][data-ag-custom-font-option]:is(:hover, :focus, [data-highlighted]) {',
+        '  background-color: var(--secondary) !important;',
+        '  color: var(--foreground) !important;',
+        '}',
+        '[data-select-popup]:has([role="option"][data-ag-custom-font-option]:hover) [role="option"]:not([data-ag-custom-font-option])[data-highlighted] {',
+        '  background-color: transparent !important;',
+        '  color: var(--secondary-foreground) !important;',
+        '}'
+      ].join('\n');
+    }
+
+    function ensureCustomHostFontStyleInjected() {
+      if (typeof document === 'undefined' || !document.head || typeof document.createElement !== 'function') return;
+      let styleEl = document.getElementById(CUSTOM_HOST_FONT_STYLE_ID);
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = CUSTOM_HOST_FONT_STYLE_ID;
+        document.head.appendChild(styleEl);
+      }
+      const nextCss = buildCustomHostFontCssText();
+      if (styleEl.textContent !== nextCss) {
+        styleEl.textContent = nextCss;
+      }
+    }
+
+    function applyCustomHostFontDomAttr() {
+      if (typeof document === 'undefined' || !document.documentElement) return;
+      ensureCustomHostFontStyleInjected();
+      if (customHostFontId === CUSTOM_HOST_FONT_ID && !state.pluginSuspended && !state.disposed) {
+        if (document.documentElement.getAttribute('data-ag-custom-font') !== CUSTOM_HOST_FONT_ID) {
+          document.documentElement.setAttribute('data-ag-custom-font', CUSTOM_HOST_FONT_ID);
+        }
+      } else {
+        document.documentElement.removeAttribute?.('data-ag-custom-font');
+      }
+    }
+
+    function isAppearanceFontPopup(popup) {
+      if (!popup || typeof popup.querySelectorAll !== 'function') return false;
+      const nativeOpts = Array.from(popup.querySelectorAll('[role="option"]:not([data-ag-custom-font-option])') || []);
+      if (nativeOpts.length < 2) return false;
+      const fontRow = typeof document.getElementById === 'function' ? document.getElementById('appearance-font') : null;
+      const trigger = fontRow?.querySelector?.('[role="combobox"], .agy-select-trigger') || null;
+      const ctrlId = trigger?.getAttribute?.('aria-controls') || '';
+      if (ctrlId && (popup.id === ctrlId || Boolean(popup.querySelector?.(`#${CSS.escape ? CSS.escape(ctrlId) : ctrlId}`)))) {
+        return true;
+      }
+      let hasInter = false;
+      let hasGoogleSans = false;
+      for (const opt of nativeOpts) {
+        const txt = String(opt?.textContent || '').trim();
+        if (txt === 'Inter' || txt.startsWith('Inter')) hasInter = true;
+        if (txt.includes('Google Sans')) hasGoogleSans = true;
+      }
+      return hasInter && hasGoogleSans && nativeOpts.length <= 5;
+    }
+
+    function closeAppearanceFontPopup(popup) {
+      try {
+        const fontRow = typeof document.getElementById === 'function' ? document.getElementById('appearance-font') : null;
+        const trigger = fontRow?.querySelector?.('[role="combobox"], .agy-select-trigger') || null;
+        if (trigger && trigger.getAttribute?.('aria-expanded') === 'true' && typeof MouseEvent === 'function') {
+          trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
+          trigger.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, button: 0 }));
+          return;
+        }
+        if (popup && popup.isConnected && typeof KeyboardEvent === 'function') {
+          popup.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+        }
+      } catch { }
+    }
+
+    function setCustomHostFontChoice(nextRaw, opts = {}) {
+      const normalized = normalizeCustomHostFontId(nextRaw);
+      const prev = customHostFontId;
+      customHostFontId = normalized;
+      if (opts.userAction) customHostFontUserMutated = true;
+      try {
+        if (typeof localStorage !== 'undefined') {
+          if (normalized) localStorage.setItem(CUSTOM_HOST_FONT_STORAGE_KEY, normalized);
+          else localStorage.removeItem(CUSTOM_HOST_FONT_STORAGE_KEY);
+        }
+      } catch { }
+      try {
+        if (typeof window !== 'undefined' && window.__AGContextMeterSettings && typeof window.__AGContextMeterSettings === 'object') {
+          if (!window.__AGContextMeterSettings.uiPreferences || typeof window.__AGContextMeterSettings.uiPreferences !== 'object') {
+            window.__AGContextMeterSettings.uiPreferences = {};
+          }
+          window.__AGContextMeterSettings.uiPreferences.customHostFont = normalized;
+        }
+      } catch { }
+      applyCustomHostFontDomAttr();
+      syncAppearanceFontPopups();
+      if (opts.persist !== false && (prev !== normalized || opts.userAction)) {
+        try {
+          if (typeof saveSettingsPayloadBridge === 'function') {
+            void saveSettingsPayloadBridge({ uiPreferences: { customHostFont: normalized } });
+          }
+        } catch { }
+      }
+    }
+
+    globalThis.__AG_SYNC_CUSTOM_HOST_FONT_PREFS__ = (prefs) => {
+      if (customHostFontUserMutated || !prefs || typeof prefs !== 'object') return;
+      if (typeof prefs.customHostFont === 'string') {
+        setCustomHostFontChoice(prefs.customHostFont, { persist: false });
+      }
+    };
+
+    function createCheckIndicatorNode(nativeOpts) {
+      const checkWrap = document.createElement('span');
+      checkWrap.setAttribute('aria-hidden', 'true');
+      checkWrap.setAttribute('data-ag-custom-font-check', 'true');
+      checkWrap.className = 'shrink-0 flex items-center justify-center';
+      let clonedIcon = null;
+      for (const nOpt of nativeOpts) {
+        const nativeInd = nOpt?.querySelector?.('span[aria-hidden="true"]:last-child');
+        const inner = nativeInd?.firstElementChild;
+        if (inner && typeof inner.cloneNode === 'function') {
+          clonedIcon = inner.cloneNode(true);
+          break;
+        }
+      }
+      if (clonedIcon) {
+        checkWrap.appendChild(clonedIcon);
+      } else {
+        checkWrap.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      }
+      return checkWrap;
+    }
+
+    function syncAppearanceFontPopups() {
+      if (state.disposed || state.pluginSuspended || typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+      const popups = Array.from(document.querySelectorAll('[data-select-popup]') || []);
+      for (const popup of popups) {
+        if (!isAppearanceFontPopup(popup)) continue;
+        const isActive = customHostFontId === CUSTOM_HOST_FONT_ID;
+        if (isActive) popup.setAttribute('data-ag-custom-font-active', 'true');
+        else popup.removeAttribute('data-ag-custom-font-active');
+
+        const nativeOpts = Array.from(popup.querySelectorAll('[role="option"]:not([data-ag-custom-font-option])') || []);
+        if (!nativeOpts.length) continue;
+        const listContainer = nativeOpts[0].parentElement || popup;
+        let optEl = listContainer.querySelector(`[data-ag-custom-font-option="${CUSTOM_HOST_FONT_ID}"]`);
+        if (!optEl) {
+          optEl = document.createElement('div');
+          optEl.setAttribute('role', 'option');
+          optEl.setAttribute('tabindex', '0');
+          optEl.setAttribute('data-ag-custom-font-option', CUSTOM_HOST_FONT_ID);
+          optEl.className = 'agy-overlay-item w-full text-left whitespace-nowrap transition-colors duration-150 select-none rounded-md flex items-center gap-1.5 px-2 py-1 text-compact outline-none no-focus-ring cursor-pointer';
+          const textCol = document.createElement('div');
+          textCol.className = 'flex-grow flex flex-col min-w-0 text-left';
+          const labelDiv = document.createElement('div');
+          labelDiv.className = 'truncate';
+          labelDiv.textContent = CUSTOM_HOST_FONT_LABEL;
+          textCol.appendChild(labelDiv);
+          optEl.appendChild(textCol);
+          optEl.appendChild(createCheckIndicatorNode(nativeOpts));
+          optEl.addEventListener('mouseenter', () => {
+            try {
+              const active = document.activeElement;
+              if (active && popup.contains(active) && active !== optEl && typeof active.blur === 'function') {
+                active.blur();
+              }
+            } catch { }
+          });
+          optEl.addEventListener('mousedown', (ev) => {
+            ev.stopPropagation();
+          });
+          optEl.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            setCustomHostFontChoice(CUSTOM_HOST_FONT_ID, { persist: true, userAction: true });
+            closeAppearanceFontPopup(popup);
+          });
+          optEl.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              ev.stopPropagation();
+              setCustomHostFontChoice(CUSTOM_HOST_FONT_ID, { persist: true, userAction: true });
+              closeAppearanceFontPopup(popup);
+            }
+          });
+          listContainer.appendChild(optEl);
+        }
+        optEl.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (isActive) optEl.setAttribute('data-selected', '');
+        else optEl.removeAttribute('data-selected');
+        const chk = optEl.querySelector('[data-ag-custom-font-check="true"]');
+        if (chk && chk.style) chk.style.display = isActive ? '' : 'none';
+      }
+    }
+
+    function scheduleAppearanceFontPopupSync() {
+      if (customHostFontSyncRaf || state.disposed || state.pluginSuspended) return;
+      if (typeof requestAnimationFrame === 'function') {
+        customHostFontSyncRaf = requestAnimationFrame(() => {
+          customHostFontSyncRaf = 0;
+          syncAppearanceFontPopups();
+        });
+      } else {
+        syncAppearanceFontPopups();
+      }
+    }
+
+    function onDocNativeFontOptionSelect(ev) {
+      if (state.disposed || state.pluginSuspended) return;
+      if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+      const target = ev.target;
+      if (!target || typeof target.closest !== 'function') return;
+      const opt = target.closest('[role="option"]');
+      if (!opt || opt.hasAttribute('data-ag-custom-font-option')) return;
+      const popup = opt.closest('[data-select-popup]');
+      if (!popup || !isAppearanceFontPopup(popup)) return;
+      if (customHostFontId) {
+        const wasNativeAlreadySelected = opt.hasAttribute('data-selected') || opt.getAttribute('aria-selected') === 'true';
+        setCustomHostFontChoice('', { persist: true, userAction: true });
+        if (wasNativeAlreadySelected) {
+          setTimeout(() => {
+            if (popup.isConnected) closeAppearanceFontPopup(popup);
+          }, 40);
+        }
+      }
+    }
+
+    function mountCustomHostFontCtrl() {
+      if (isEmbeddedIde || state.disposed) return;
+      applyCustomHostFontDomAttr();
+      syncAppearanceFontPopups();
+      if (!customHostFontListenersBound && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('click', onDocNativeFontOptionSelect, true);
+        document.addEventListener('keydown', onDocNativeFontOptionSelect, true);
+        customHostFontListenersBound = true;
+      }
+      if (!customHostFontObserver && typeof MutationObserver === 'function' && typeof document !== 'undefined' && (document.body || document.documentElement)) {
+        customHostFontObserver = new MutationObserver((mutations) => {
+          for (const m of mutations) {
+            if (m.addedNodes && m.addedNodes.length > 0) {
+              scheduleAppearanceFontPopupSync();
+              break;
+            }
+          }
+        });
+        customHostFontObserver.observe(document.body || document.documentElement, { childList: true, subtree: true });
+      }
+    }
+
+    function disposeCustomHostFontCtrl() {
+      if (customHostFontSyncRaf && typeof cancelAnimationFrame === 'function') {
+        try { cancelAnimationFrame(customHostFontSyncRaf); } catch { }
+        customHostFontSyncRaf = 0;
+      }
+      if (customHostFontObserver) {
+        try { customHostFontObserver.disconnect(); } catch { }
+        customHostFontObserver = null;
+      }
+      if (customHostFontListenersBound && typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+        try { document.removeEventListener('click', onDocNativeFontOptionSelect, true); } catch { }
+        try { document.removeEventListener('keydown', onDocNativeFontOptionSelect, true); } catch { }
+        customHostFontListenersBound = false;
+      }
+      try {
+        document.documentElement?.removeAttribute?.('data-ag-custom-font');
+        document.getElementById?.(CUSTOM_HOST_FONT_STYLE_ID)?.remove?.();
+        document.querySelectorAll?.('[data-ag-custom-font-option]')?.forEach?.((n) => n?.remove?.());
+        document.querySelectorAll?.('[data-ag-custom-font-active]')?.forEach?.((n) => n?.removeAttribute?.('data-ag-custom-font-active'));
+      } catch { }
+    }
+
+    earlyDisposeHooks.push(disposeCustomHostFontCtrl);
+    mountCustomHostFontCtrl();
+    pluginToggleGate.register('custom-host-font', {
+      order: 40.5,
+      dispose: () => { try { disposeCustomHostFontCtrl(); } catch { } },
+      mount: () => { try { mountCustomHostFontCtrl(); } catch { } }
     });
 
     // 仅在存在真实后端桥接时启动轻量只读轮询哨兵，避免纯离线单测产生多余定时器
